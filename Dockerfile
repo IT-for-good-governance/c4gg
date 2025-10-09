@@ -1,5 +1,5 @@
-# Use official Node image
-FROM node:20-alpine
+# ---------- BUILD STAGE ----------
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -10,11 +10,17 @@ RUN npm install
 # Copy source code
 COPY . .
 
-# Build for production
+# Build the app
 RUN npm run build
 
-# Serve using a simple static server
-RUN npm install -g serve
-CMD ["serve", "-s", "dist", "-l", "3000"]
+# ---------- PRODUCTION STAGE ----------
+FROM nginx:stable-alpine AS production
 
-EXPOSE 3000
+# Copy built app to Nginx
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Copy Nginx config (optional, default is fine)
+# COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
