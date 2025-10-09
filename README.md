@@ -90,12 +90,22 @@ Visit: `http://localhost:5173` (default Vite port)
 
 ### 6. Run in Docker
 
-```bash
-docker-compose up --build
-```
+We provide **docker-compose** for both development and production:
 
-- Dev hot reload enabled via volume mapping
-- Production build served on `http://localhost:3000`
+#### Dev Mode (hot reload)
+```bash
+docker-compose up web
+```
+- Access via `http://localhost:5173`  
+- Volumes allow live changes to reflect immediately
+
+#### Production Mode
+```bash
+docker-compose up web-prod
+```
+- Access via `http://localhost:3000`  
+- Nginx serves the built static files  
+- Multi-stage Dockerfile keeps the image small
 
 ---
 
@@ -139,6 +149,7 @@ setup-project.js      # Cross-platform folder creation script
 - Docker **will create container folders**, but **host folders must exist** (handled by `setup-project.js`)
 - Tailwind styles are imported via `src/styles/index.css`
 - Validation is handled by **Zod + React Hook Form**
+- Docker handles dev hot reload and production build automatically
 
 ---
 
@@ -160,5 +171,7 @@ setup-project.js      # Cross-platform folder creation script
   "preview": "vite preview"
 }
 ```
+
+
 
 Powered by : IT For Good Governance
