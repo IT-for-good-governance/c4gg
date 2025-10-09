@@ -2,12 +2,26 @@ version: "3.8"
 
 services:
   web:
-    build: .
+    build:
+      context: .
+      target: builder  # use Node build stage for dev
     ports:
-      - "3000:3000"
+      - "5173:5173"   # Vite dev server
     volumes:
       - .:/app
       - /app/node_modules
+    command: npm run dev
+    environment:
+      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+
+  # Optional: production service
+  web-prod:
+    build:
+      context: .
+      target: production  # final Nginx stage
+    ports:
+      - "3000:80"
     environment:
       - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
       - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
