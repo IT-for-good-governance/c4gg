@@ -1,45 +1,87 @@
-#!/usr/bin/env node
-const fs = require("fs");
-const path = require("path");
+// setup-project.js
+// Ensures all required folders and placeholder files exist
+// Works on Windows, macOS, and Linux
 
-// Define folder structure
+import fs from "fs";
+import path from "path";
+
 const folders = [
+  "src/app",
   "src/components",
-  "src/pages",
   "src/lib",
   "src/schemas",
   "src/styles",
-  "public"
+  "public",
 ];
 
-// Define placeholder files
-const files = [
-  "src/main.tsx",
-  "src/App.tsx",
-  "src/styles/index.css",
-  "public/favicon.ico",
-  "src/components/FormInput.tsx",
-  "src/pages/Home.tsx",
-  "src/lib/supabase.ts",
-  "src/schemas/userSchema.ts"
-];
+const files = {
+  "src/app/page.tsx": `export default function Home() {
+  return (
+    <main className="flex flex-col items-center justify-center min-h-screen text-center p-8">
+      <h1 className="text-4xl font-bold text-blue-700 mb-4">
+        Citizens For Good Governance
+      </h1>
+      <p className="text-gray-600 max-w-xl">
+        Empowering transparency and accountability through open civic technology.
+      </p>
+    </main>
+  );
+}
+`,
+  "src/app/layout.tsx": `import "./globals.css";
 
-// Function to create folders
-folders.forEach(folder => {
-  const folderPath = path.join(__dirname, folder);
-  if (!fs.existsSync(folderPath)) {
-    fs.mkdirSync(folderPath, { recursive: true });
-    console.log(`Created folder: ${folder}`);
+export const metadata = {
+  title: "Citizens For Good Governance",
+  description: "C4GG - IT For Good Governance initiative",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+`,
+  "src/lib/supabase.ts": `import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+`,
+  "src/schemas/userSchema.ts": `import { z } from "zod";
+
+export const userSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+  message: z.string().optional(),
+});
+`,
+  "src/styles/globals.css": `@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-50 text-gray-800;
+}`,
+  ".env.local": `NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+`,
+};
+
+folders.forEach((folder) => {
+  if (!fs.existsSync(folder)) {
+    fs.mkdirSync(folder, { recursive: true });
+    console.log("✅ Created folder:", folder);
   }
 });
 
-// Function to create placeholder files if not exist
-files.forEach(file => {
-  const filePath = path.join(__dirname, file);
-  if (!fs.existsSync(filePath)) {
-    fs.writeFileSync(filePath, "// placeholder\n");
-    console.log(`Created file: ${file}`);
+for (const [file, content] of Object.entries(files)) {
+  if (!fs.existsSync(file)) {
+    fs.writeFileSync(file, content.trimStart());
+    console.log("📝 Created file:", file);
   }
-});
+}
 
-console.log("Project folder structure created successfully!");
+console.log("\n🚀 Project folders and placeholder files are ready!\n");
