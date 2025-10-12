@@ -3,24 +3,21 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Install dependencies
 COPY package*.json ./
 RUN npm install
 
-# Copy source code
 COPY . .
-
-# Build the app
 RUN npm run build
 
 # ---------- PRODUCTION STAGE ----------
-FROM nginx:stable-alpine AS production
+FROM node:20-alpine AS production
 
-# Copy built app to Nginx
-COPY --from=builder /app/dist /usr/share/nginx/html
+WORKDIR /app
 
-# Copy Nginx config (optional, default is fine)
-# COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/node_modules ./node_modules
 
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 3000
+CMD ["npm", "start"]
