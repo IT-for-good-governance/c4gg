@@ -1,51 +1,66 @@
-# c4gg – Citizens For Good Governance
+# 🌍 c4gg – Citizens For Good Governance
 
-A lightweight, production-ready **React + Vite + TypeScript + Tailwind** boilerplate, ready to use with **Supabase Auth (Google)**, **form validation**, and **Docker**.
-This project is designed for **public reporting apps** or MVPs.
+A **Next.js + TypeScript + Tailwind CSS** starter boilerplate designed for **public reporting** and **civic transparency** apps.  
+It includes **Supabase Auth (Google)**, **form validation**, and **Docker** support — ready for scalable deployment.  
+
+Built with ❤️ by **IT For Good Governance** — empowering transparency, one citizen at a time.
 
 ---
 
 ## ⚡ Features
 
-- React + TypeScript + Vite (fast, modern dev)
-- Tailwind CSS for styling
-- Supabase integration (Google Auth ready)
-- Form validation with **Zod** + **React Hook Form**
-- Docker + docker-compose for **development & production**
-- Cross-platform folder creation script (Windows/Linux/macOS)
-- Clean folder structure:
+- ⚛️ **Next.js 14** (React-based full-stack framework)
+- 💅 **Tailwind CSS** for responsive, modern UI
+- 🔐 **Supabase Auth** (Google login ready)
+- ✅ **Zod + React Hook Form** for schema-based validation
+- 🐳 **Docker + docker-compose** for dev & production
+- 🗂 **setup-project.js** script to ensure structure consistency
+- 🧩 Modular architecture for reports, users, and dashboards
+
+---
+
+## 📁 Project Structure
 
 ```
 src/
-├─ components/
-├─ pages/
-├─ lib/
-├─ schemas/
-├─ styles/
-public/
+├─ app/                # Next.js App Router
+│  ├─ page.tsx         # Home page
+│  └─ layout.tsx       # Root layout
+├─ components/         # Reusable UI components
+│  └─ FormInput.tsx
+├─ lib/                # Supabase client and utilities
+│  └─ supabase.ts
+├─ schemas/            # Zod validation schemas
+│  └─ userSchema.ts
+├─ styles/             # Tailwind & global styles
+│  └─ globals.css
+public/                # Static assets
 Dockerfile
 docker-compose.yml
-setup-project.js      # Cross-platform folder creation script
+setup-project.js       # Folder setup script
+.env.local
 ```
 
 ---
 
 ## 🛠 Setup Instructions
 
-### 1. Clone Repo
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/IT-for-good-governance/c4gg.git
 cd c4gg
 ```
 
-### 2. Create Project Folders & Placeholder Files
+---
+
+### 2. Initialize Project Structure
 
 ```bash
 node setup-project.js
 ```
 
-This ensures **all folders and placeholder files exist**.
+This creates all required folders and placeholder files (safe to re-run anytime).
 
 ---
 
@@ -55,123 +70,206 @@ This ensures **all folders and placeholder files exist**.
 npm install
 ```
 
-> Ensure `package.json` exists. If not, run:
-
+> If starting fresh, you can initialize manually:
 ```bash
-npm create vite@latest . -- --template react-ts
-npm install tailwindcss postcss autoprefixer zod react-hook-form @hookform/resolvers @supabase/supabase-js
-npx tailwindcss init -p
+npx create-next-app@latest . --ts --tailwind
+npm install @supabase/supabase-js zod react-hook-form @hookform/resolvers
 ```
 
 ---
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file:
+Create a `.env.local` file:
 
 ```env
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-> Used by `src/lib/supabase.ts` to connect to your Supabase project.
+Used in `src/lib/supabase.ts` for connecting to Supabase.
 
 ---
 
-### 5. Run Locally (Dev Mode)
+### 5. Run Locally (Development)
 
 ```bash
 npm run dev
 ```
 
-Visit: `http://localhost:5173` (default Vite port)
+Visit: 👉 [http://localhost:3000](http://localhost:3000)
 
 ---
 
 ### 6. Run in Docker
 
-We provide **docker-compose** for both development and production:
+We include both **development** and **production** services.
 
-#### Dev Mode (hot reload)
+#### 🚧 Development Mode (hot reload)
+
 ```bash
 docker-compose up web
 ```
-- Access via `http://localhost:5173`  
-- Volumes allow live changes to reflect immediately
 
-#### Production Mode
+- Runs `npm run dev`
+- Live reload works automatically
+- Access at [http://localhost:3000](http://localhost:3000)
+
+#### 🚀 Production Mode
+
 ```bash
-docker-compose up web-prod
-```
-- Access via `http://localhost:3000`  
-- Nginx serves the built static files  
-- Multi-stage Dockerfile keeps the image small
-
----
-
-### 7. Folder & File Structure
-
-```
-src/
-├─ main.tsx           # Entry point
-├─ App.tsx            # Main App component
-├─ components/        # Reusable components
-│  └─ FormInput.tsx
-├─ pages/             # App pages
-│  └─ Home.tsx
-├─ lib/               # Supabase and helpers
-│  └─ supabase.ts
-├─ schemas/           # Zod validation schemas
-│  └─ userSchema.ts
-├─ styles/
-│  └─ index.css
-public/
-└─ favicon.ico
-Dockerfile
-docker-compose.yml
-setup-project.js      # Cross-platform folder creation script
+docker-compose up web-prod --build
 ```
 
----
-
-### 8. Supabase Integration
-
-- Supabase Auth (Google login)
-- Users table and optional reports/news tables can be added easily
-- Example user schema is in `src/schemas/userSchema.ts`
+- Builds an optimized production image
+- Runs `npm start`
+- Serves from port **3000**
 
 ---
 
-### ✅ Tips & Notes
+## 🧱 Dockerfile
 
-- Make sure `package.json` exists and dependencies are installed
-- `.env` file is required for Supabase connection
-- Docker **will create container folders**, but **host folders must exist** (handled by `setup-project.js`)
-- Tailwind styles are imported via `src/styles/index.css`
-- Validation is handled by **Zod + React Hook Form**
-- Docker handles dev hot reload and production build automatically
+```dockerfile
+# ---------- BUILD STAGE ----------
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+# ---------- PRODUCTION STAGE ----------
+FROM node:20-alpine AS production
+
+WORKDIR /app
+
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/node_modules ./node_modules
+
+EXPOSE 3000
+CMD ["npm", "start"]
+```
 
 ---
 
-### 9. Next Steps
+## 🐳 docker-compose.yml
 
-- Add `users`, `reports`, and `news` tables in Supabase
-- Connect forms to Supabase (insert/query)
-- Add optional `news_images` or report attachments
-- Extend components/pages for full public-reporting app
+```yaml
+version: '3.9'
+
+services:
+  # 🚀 Development Service
+  web:
+    container_name: c4gg-dev
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - .env.local
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+
+  # 🏗️ Production Service
+  web-prod:
+    container_name: c4gg-prod
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+```
 
 ---
 
-### ⚙️ Scripts
+## 🧩 Example Supabase Integration
 
-```json
-"scripts": {
-  "dev": "vite",
-  "build": "vite build",
-  "preview": "vite preview"
+**`src/lib/supabase.ts`**
+```ts
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+```
+
+**Usage Example**
+```tsx
+'use client';
+import { supabase } from '@/lib/supabase';
+
+export default function LoginButton() {
+  async function signInWithGoogle() {
+    await supabase.auth.signInWithOAuth({ provider: 'google' });
+  }
+
+  return (
+    <button
+      onClick={signInWithGoogle}
+      className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+    >
+      Sign in with Google
+    </button>
+  );
 }
 ```
 
+---
 
+## ✅ Next Steps
 
-Powered by : IT For Good Governance
+- Add Supabase tables (`users`, `reports`, `news`)
+- Connect form submissions to Supabase
+- Add **report listing** and **admin dashboard**
+- Deploy to **Vercel**, **Render**, or **Docker Cloud**
+
+---
+
+## ⚙️ Scripts
+
+```json
+"scripts": {
+  "dev": "next dev",
+  "build": "next build",
+  "start": "next start",
+  "lint": "next lint"
+}
+```
+
+---
+
+## 💡 Tips
+
+- `.env.local` is required for Supabase connection.
+- The `setup-project.js` script ensures consistent folder setup.
+- Re-run Docker after modifying environment variables.
+- Next.js automatically handles routing — just create new folders in `/src/app`.
+
+---
+
+## ❤️ Powered By
+
+**IT For Good Governance**  
+*Empowering transparency through open civic technology.*
+
+---
+
+## 🪄 License
+
+MIT License © 2025 IT For Good Governance
