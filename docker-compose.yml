@@ -1,27 +1,37 @@
-version: "3.8"
+version: '3.9'
 
 services:
+  # ------------------------------
+  # 🚀 DEVELOPMENT SERVICE
+  # ------------------------------
   web:
-    build:
-      context: .
-      target: builder  # use Node build stage for dev
+    container_name: c4gg-dev
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
     ports:
-      - "5173:5173"   # Vite dev server
+      - "3000:3000"
     volumes:
-      - .:/app
+      - .:/app           # Mount code for live reload
       - /app/node_modules
-    command: npm run dev
+    env_file:
+      - .env.local
     environment:
-      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
-      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+      - NODE_ENV=development
+    restart: unless-stopped
 
-  # Optional: production service
+  # ------------------------------
+  # 🏗️ PRODUCTION SERVICE
+  # ------------------------------
   web-prod:
+    container_name: c4gg-prod
     build:
       context: .
-      target: production  # final Nginx stage
+      dockerfile: Dockerfile
     ports:
-      - "3000:80"
+      - "3000:3000"
+    env_file:
+      - .env.local
     environment:
-      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
-      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+      - NODE_ENV=production
+    restart: unless-stopped
